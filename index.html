@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Path to First Sale: one board that tracks every new brand partner from signing to its first marketplace sale, with a pre-launch listing check and a weekly onboarding brief.">
+<title>Path to First Sale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one onboarding workspace. Header + two tabs; Board = KPI strip, brand table, detail panel; Brief = a written weekly report. Single warm-light theme, matching Pattern's site. */
+:root {
+  --paper: #FCF6F3;
+  --sand: #F8ECE5;
+  --card: #FFFCFA;
+  --line: #E9DDD6;
+  --line-soft: #F1E6DF;
+  --ink: #1E1D1E;
+  --soft: #5A5457;
+  --muted: #6E6569;
+  --blue: #006DFF;
+  --blue-text: #005DDE;
+  --blue-50: #F0F6FF;
+  --blue-100: #D9E9FF;
+  --good: #0E7A47;
+  --good-bg: #DDF5E8;
+  --warn: #B4440B;
+  --warn-bg: #FDEBDD;
+  --sans: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--paper); color: var(--ink); }
+body { font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.wrap { max-width: 1220px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; min-width: 0; }
+.brand h1 { font-size: 26px; font-weight: 600; letter-spacing: -1px; margin: 0; }
+.crumb { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tabs { display: flex; gap: 4px; background: var(--sand); padding: 4px; border-radius: 12px; }
+.tab { border: 0; background: transparent; color: var(--soft); padding: 7px 14px; border-radius: 9px; font-size: 14px; font-weight: 500; }
+.tab[aria-selected="true"] { background: var(--blue); color: #FFFCFA; }
+.ghost { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 7px 14px; font-size: 14px; }
+.note { color: var(--muted); font-size: 13px; margin: 10px 0 18px; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.kpi b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.8px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 13px; color: var(--soft); }
+.kpi.flash { animation: flash .9s ease; }
+@keyframes flash { from { background: var(--blue-50); border-color: var(--blue-100); } to { background: var(--card); border-color: var(--line); } }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; margin-top: 16px; align-items: start; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #FBF1EB; }
+.panel-head h2 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -0.2px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFCFA; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); font-size: 14px; vertical-align: middle; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; font-family: var(--mono); letter-spacing: .2px; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: #FBF3EE; }
+tbody tr.sel td { background: var(--blue-50); }
+tr:last-child td { border-bottom: 0; }
+.bname { font-weight: 600; }
+.bname small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.status { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.s-good { background: var(--good-bg); color: var(--good); }
+.s-warn { background: var(--warn-bg); color: var(--warn); }
+.s-blue { background: var(--blue-50); color: var(--blue-text); }
+.days.over { color: var(--warn); font-weight: 600; }
+.rowbtn { all: unset; cursor: pointer; }
+
+.detail { padding: 16px; display: grid; gap: 14px; }
+.d-title { font-size: 19px; font-weight: 600; letter-spacing: -0.4px; margin: 0; }
+.d-sub { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
+.sec h3 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .6px; color: var(--muted); margin: 0 0 6px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.timeline li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.dot { width: 10px; height: 10px; border-radius: 5px; background: var(--line); }
+.dot.done { background: var(--good); }
+.dot.now { background: var(--blue); box-shadow: 0 0 0 3px var(--blue-100); }
+.dot.late { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+.timeline .t { color: var(--soft); }
+.timeline .t.cur { color: var(--ink); font-weight: 600; }
+.timeline .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.sensor { border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+.sensor.warn { background: var(--warn-bg); color: #6F2A06; }
+.sensor.good { background: var(--good-bg); color: #0B4D2E; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.checks li { display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+.pill { min-width: 46px; text-align: center; border-radius: 999px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; }
+.p-fix { background: var(--warn-bg); color: var(--warn); }
+.p-pass { background: var(--good-bg); color: var(--good); }
+.next { display: grid; gap: 4px; font-size: 14px; }
+.next b { font-weight: 600; }
+.partner { background: var(--blue-50); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #12305E; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--blue); background: var(--blue); color: #FFFCFA; border-radius: 12px; padding: 8px 14px; font-size: 14px; font-weight: 500; }
+.btn.alt { background: var(--card); color: var(--blue-text); }
+.btn:disabled { opacity: .5; cursor: default; }
+.done-note { font-size: 13px; color: var(--good); }
+
+.briefwrap { max-width: 760px; }
+.brief { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; display: grid; gap: 12px; }
+.brief .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 0; }
+.brief p { margin: 0; font-size: 16px; line-height: 1.55; }
+.brief b { font-weight: 600; }
+
+[hidden] { display: none !important; }
+@media (max-width: 980px) { .main { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .brand h1 { font-size: 22px; } .kpi b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .kpi.flash { animation: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Path to First Sale</h1><span class="crumb">PARTNER ONBOARDING · SIGNING TO FIRST SALE</span></div>
+    <div class="right">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button class="tab" role="tab" id="tab-board" aria-selected="true" aria-controls="view-board">Board</button>
+        <button class="tab" role="tab" id="tab-brief" aria-selected="false" aria-controls="view-brief">Weekly brief</button>
+      </div>
+      <button class="ghost" id="reset" type="button">Reset</button>
+    </div>
+  </header>
+  <p class="note">Sample brands and every number here are sample data. Stages and targets are examples.</p>
+
+  <section id="view-board" role="tabpanel" aria-labelledby="tab-board">
+    <div class="kpis" id="kpis"></div>
+    <div class="main">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Brands in flight</h2>
+          <div class="filters" role="group" aria-label="Filter brands">
+            <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-f="attention" aria-pressed="false">Needs attention</button>
+            <button class="chip" type="button" data-f="expansion" aria-pressed="false">Expansions</button>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>BRAND</th><th>MARKETPLACE</th><th>STAGE</th><th>DAYS / TARGET</th><th>STATUS</th><th>OWNER</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <aside class="panel" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="view-brief" role="tabpanel" aria-labelledby="tab-brief" hidden>
+    <div class="briefwrap"><div class="brief" id="brief"></div></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STAGES = ['Signed', 'Documents and access', 'Listings built', 'Pre-launch check', 'Inventory in', 'Live', 'First sale'];
+  const TARGET = { 'Signed': 3, 'Documents and access': 7, 'Listings built': 7, 'Pre-launch check': 2, 'Inventory in': 14, 'Live': 7 };
+
+  const seed = () => ({
+    brands: [
+      { id: 'A', cat: 'Beauty', mkt: 'Amazon US', stage: 'Pre-launch check', day: 18, inStage: 1, hist: [2, 6, 9],
+        listings: 24, firstPass: 22, fixes: [{ what: 'Main image missing on 2 listings', type: 'image', n: 2 }],
+        checks: ['No broken links', 'No compliance issues flagged', 'A price set for all 24 listings', 'Brand documents complete', 'Inventory order placed'],
+        next: 'Add 2 main images', owner: 'Brand management',
+        partner: 'Two of your products need a main image before they can go live. We’ve added them for your review.' },
+      { id: 'B', cat: 'Home & Kitchen', mkt: 'Walmart.com', stage: 'Documents and access', day: 11, inStage: 9, hist: [2],
+        next: 'Get Walmart.com account access', owner: 'Brand', reminded: false,
+        partner: 'We need access to your Walmart.com account to build your listings. Here’s how to grant it.' },
+      { id: 'C', cat: 'Electronics', mkt: 'Amazon US', stage: 'Inventory in', day: 24, inStage: 5, hist: [3, 6, 8, 2],
+        listings: 14, firstPass: 12, fixedTypes: ['image', 'compliance'],
+        next: 'Inbound to Pattern Warehouses', owner: 'Fulfillment',
+        partner: 'Your listings passed their checks. Your first shipment is on its way to our warehouse.' },
+      { id: 'D', cat: 'Health & Wellness', mkt: 'Amazon US', stage: 'Listings built', day: 14, inStage: 4, hist: [3, 7],
+        next: '6 of 18 listings left', owner: 'Marketplace',
+        partner: '12 of your 18 listings are built. We’ll share them for review this week.' },
+      { id: 'E', cat: 'Beauty', mkt: 'TikTok Shop', stage: 'Live', day: 33, inStage: 3, hist: [2, 7, 6, 1, 14],
+        listings: 8, firstPass: 8,
+        next: 'Watch for first order', owner: 'Services',
+        partner: 'You’re live on TikTok Shop. We’ll tell you the moment your first order comes in.' },
+      { id: 'F', cat: 'Home & Kitchen', mkt: 'Amazon UK', stage: 'Signed', day: 2, inStage: 2, hist: [], expansion: true,
+        next: 'Kickoff call', owner: 'Onboarding',
+        partner: 'Welcome to Amazon UK. Your kickoff call is this week.' }
+    ],
+    done: [
+      { id: 'G', mkt: 'Amazon US', days: 29, listings: 12, firstPass: 11, fixedTypes: ['image'] },
+      { id: 'H', mkt: 'Walmart.com', days: 31, listings: 10, firstPass: 10, fixedTypes: [] },
+      { id: 'I', mkt: 'Target.com', days: 38, listings: 6, firstPass: 6, fixedTypes: [] }
+    ],
+    sel: 'A',
+    filter: 'all'
+  });
+
+  let S = seed();
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function status(b) {
+    if (b.fixes && b.fixes.length) return { key: 'fix', label: b.fixes.reduce((n, f) => n + f.n, 0) + ' to fix', cls: 's-warn' };
+    if (TARGET[b.stage] && b.inStage > TARGET[b.stage]) return { key: 'stalled', label: 'Stalled', cls: 's-warn' };
+    return { key: 'ok', label: 'On track', cls: 's-good' };
+  }
+  const median = arr => { const a = [...arr].sort((x, y) => x - y); const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2); };
+
+  function metrics() {
+    const inFlight = S.brands;
+    const ok = inFlight.filter(b => status(b).key === 'ok').length;
+    const stalled = inFlight.filter(b => status(b).key === 'stalled').length;
+    const fixes = inFlight.filter(b => status(b).key === 'fix').length;
+    const checked = [...inFlight, ...S.done].filter(b => b.listings);
+    const tot = checked.reduce((n, b) => n + b.listings, 0);
+    const fp = checked.reduce((n, b) => n + b.firstPass, 0);
+    const types = {};
+    checked.forEach(b => (b.fixedTypes || []).forEach(t => { types[t] = (types[t] || 0) + 1; }));
+    inFlight.forEach(b => (b.fixes || []).forEach(f => { types[f.type] = (types[f.type] || 0) + f.n; }));
+    const top = Object.entries(types).sort((a, b) => b[1] - a[1])[0];
+    return { n: inFlight.length, ok, stalled, fixes, med: median(S.done.map(d => d.days)), doneN: S.done.length, tot, fp, pct: Math.round(fp / tot * 100), top: top ? top[0] : null };
+  }
+
+  let lastKpi = '';
+  function renderKpis() {
+    const m = metrics();
+    const cards = [
+      [m.med + ' days', 'Median, signing to first sale (last 90 days)'],
+      [m.ok + ' of ' + m.n, 'Brands in flight on track'],
+      [m.stalled + ' stalled', 'Past its target in a stage'],
+      [m.pct + '%', 'Listings passing the pre-launch check first time (' + m.fp + ' of ' + m.tot + ')']
+    ];
+    const html = cards.map(c => '<div class="kpi"><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span></div>').join('');
+    const changed = lastKpi && lastKpi !== html;
+    $('kpis').innerHTML = html;
+    if (changed) [...$('kpis').children].forEach(k => k.classList.add('flash'));
+    lastKpi = html;
+  }
+
+  function visible() {
+    return S.brands.filter(b => S.filter === 'all' || (S.filter === 'attention' && status(b).key !== 'ok') || (S.filter === 'expansion' && b.expansion));
+  }
+
+  function renderRows() {
+    const list = visible();
+    $('rows').innerHTML = list.length ? list.map(b => {
+      const st = status(b); const t = TARGET[b.stage];
+      const over = t && b.inStage > t;
+      return '<tr data-id="' + b.id + '"' + (S.sel === b.id ? ' class="sel"' : '') + ' tabindex="0">' +
+        '<td><span class="bname">Sample Brand ' + b.id + '<small>' + esc(b.cat) + (b.expansion ? ' · expansion' : '') + '</small></span></td>' +
+        '<td>' + esc(b.mkt) + '</td><td>' + esc(b.stage) + '</td>' +
+        '<td class="days' + (over ? ' over' : '') + '">' + b.inStage + ' / ' + (t || '–') + '</td>' +
+        '<td><span class="status ' + st.cls + '">' + st.label + '</span></td>' +
+        '<td>' + esc(b.owner) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="color:var(--muted)">No brands match this filter.</td></tr>';
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === S.filter)));
+  }
+
+  function renderDetail() {
+    const b = S.brands.find(x => x.id === S.sel) || S.brands[0];
+    if (!b) { $('detail').innerHTML = ''; return; }
+    const st = status(b); const t = TARGET[b.stage];
+    const cur = STAGES.indexOf(b.stage);
+    const tl = STAGES.map((s, i) => {
+      let dot = '', n = '';
+      if (i < cur) { dot = 'done'; n = (b.hist[i] != null ? b.hist[i] + ' d' : ''); }
+      else if (i === cur) { dot = (st.key === 'ok') ? 'now' : 'late'; n = b.inStage + ' of ' + (t || '–') + ' d'; }
+      return '<li><span class="dot ' + dot + '"></span><span class="t' + (i === cur ? ' cur' : '') + '">' + s + '</span><span class="n">' + n + '</span></li>';
+    }).join('');
+
+    let sensor = '';
+    if (st.key === 'stalled') sensor = '<div class="sensor warn"><b>Stage timer fired.</b> ' + b.inStage + ' days in ' + b.stage.toLowerCase() + ', target ' + t + '.' + (b.reminded ? ' Reminder sent to the brand.' : '') + '</div>';
+    else if (st.key === 'fix') sensor = '<div class="sensor warn"><b>Pre-launch check failed.</b> Fix before launch, then re-run.</div>';
+    else sensor = '<div class="sensor good"><b>No sensors firing.</b> Inside every target so far.</div>';
+
+    let checks = '';
+    if (b.fixes || b.listings) {
+      const rows = (b.fixes || []).map(f => '<li><span class="pill p-fix">Fix</span>' + esc(f.what) + '</li>').join('') +
+        (b.checks || (b.listings ? ['All ' + b.listings + ' listings passed'] : [])).map(c => '<li><span class="pill p-pass">Pass</span>' + esc(c) + '</li>').join('');
+      checks = '<div class="sec"><h3>PRE-LAUNCH CHECK' + (b.listings ? ' · ' + b.listings + ' LISTINGS' : '') + '</h3><ul class="checks">' + rows + '</ul></div>';
+    }
+
+    let actions = '';
+    if (st.key === 'fix') actions = '<div class="btns"><button class="btn" type="button" data-act="fixA">Images added: re-run check</button></div>';
+    else if (st.key === 'stalled') actions = '<div class="btns"><button class="btn alt" type="button" data-act="remind"' + (b.reminded ? ' disabled' : '') + '>' + (b.reminded ? 'Reminder sent' : 'Send reminder to brand') + '</button><button class="btn" type="button" data-act="access">Access granted</button></div>';
+    if (b.moved) actions += '<p class="done-note">' + esc(b.moved) + '</p>';
+
+    $('detail').innerHTML = '<div class="detail">' +
+      '<div><p class="d-title">Sample Brand ' + b.id + '</p><p class="d-sub">' + esc(b.cat.toUpperCase()) + ' · ' + esc(b.mkt.toUpperCase()) + ' · DAY ' + b.day + (b.expansion ? ' · EXPANSION' : '') + '</p></div>' +
+      sensor +
+      '<div class="sec"><h3>PATH TO FIRST SALE</h3><ul class="timeline">' + tl + '</ul></div>' +
+      checks +
+      '<div class="sec"><h3>NEXT STEP</h3><div class="next"><span><b>' + esc(b.next) + '</b></span><span>Owner: ' + esc(b.owner) + '</span></div></div>' +
+      '<div class="sec"><h3>WHAT THE BRAND SEES IN PI</h3><div class="partner">' + esc(b.partner) + '</div></div>' +
+      actions + '</div>';
+  }
+
+  function renderBrief() {
+    const m = metrics();
+    const stalled = S.brands.filter(b => status(b).key === 'stalled');
+    const fixing = S.brands.filter(b => status(b).key === 'fix');
+    const parts = [];
+    parts.push('<p class="meta">ONBOARDING BRIEF · WEEK OF NOV 30 · SAMPLE DATA</p>');
+    parts.push('<p><b>' + m.n + ' brands in flight:</b> ' + m.ok + ' on track, ' + m.stalled + ' stalled, ' + m.fixes + ' waiting on fixes.</p>');
+    parts.push(stalled.length ? stalled.map(b => '<p><b>Stalled:</b> Brand ' + b.id + ', ' + b.inStage + ' days in ' + b.stage.toLowerCase() + ' (target ' + TARGET[b.stage] + '), waiting on ' + esc(b.mkt) + ' account access. ' + (b.reminded ? 'A reminder went to the brand; the SEM follows up this week.' : 'The SEM raises it with the brand this week.') + '</p>').join('') : '<p><b>Stalled:</b> none.</p>');
+    parts.push(fixing.length ? fixing.map(b => '<p><b>Before launch:</b> Brand ' + b.id + ' needs ' + b.fixes.reduce((n, f) => n + f.n, 0) + ' main images. Owner: ' + esc(b.owner.toLowerCase()) + '.</p>').join('') : '<p><b>Before launch:</b> nothing blocking.</p>');
+    parts.push('<p><b>Last 90 days:</b> ' + m.doneN + ' brands reached first sale, median ' + m.med + ' days. ' + m.fp + ' of ' + m.tot + ' listings passed the pre-launch check first time.' + (m.top === 'image' ? ' Most common fix: a missing main image.' : '') + '</p>');
+    $('brief').innerHTML = parts.join('');
+  }
+
+  function render() { renderKpis(); renderRows(); renderDetail(); renderBrief(); }
+
+  function show(v) {
+    const board = v === 'board';
+    $('view-board').hidden = !board; $('view-brief').hidden = board;
+    $('tab-board').setAttribute('aria-selected', String(board)); $('tab-brief').setAttribute('aria-selected', String(!board));
+  }
+
+  document.addEventListener('click', e => {
+    const row = e.target.closest('tr[data-id]');
+    if (row) { S.sel = row.dataset.id; renderRows(); renderDetail(); return; }
+    const chip = e.target.closest('.chip');
+    if (chip) { S.filter = chip.dataset.f; renderRows(); return; }
+    const act = e.target.closest('[data-act]');
+    if (!act) return;
+    const b = S.brands.find(x => x.id === S.sel);
+    if (act.dataset.act === 'fixA') {
+      b.fixes = []; b.fixedTypes = ['image', 'image'];
+      b.checks = ['Main images added and checked', ...b.checks];
+      b.hist = [...b.hist, b.inStage]; b.stage = 'Inventory in'; b.inStage = 0;
+      b.next = 'Inbound to Pattern Warehouses'; b.owner = 'Fulfillment';
+      b.partner = 'Your listings passed their checks. Next: your first shipment to our warehouse.';
+      b.moved = 'Check passed on re-run. Moved to inventory in. First-pass quality doesn’t change: fixes count as fixed, not first time.';
+    }
+    if (act.dataset.act === 'remind') { b.reminded = true; }
+    if (act.dataset.act === 'access') {
+      b.hist = [...b.hist, b.inStage]; b.stage = 'Listings built'; b.inStage = 0;
+      b.next = 'Build 16 listings'; b.owner = 'Marketplace';
+      b.partner = 'Thanks for granting access. We’re building your listings now.';
+      b.moved = 'Moved to listings built. The stage timer starts again at day 0 of 7.';
+    }
+    render();
+  });
+  document.addEventListener('keydown', e => {
+    const row = e.target.closest && e.target.closest('tr[data-id]');
+    if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); S.sel = row.dataset.id; renderRows(); renderDetail(); }
+  });
+  $('tab-board').addEventListener('click', () => show('board'));
+  $('tab-brief').addEventListener('click', () => show('brief'));
+  $('reset').addEventListener('click', () => { S = seed(); lastKpi = ''; render(); show('board'); });
+
+  render();
+})();
+</script>
+</body>
+</html>
